@@ -48,6 +48,16 @@ function pinOk_(pin) {
 }
 const cut_ = (v, n) => String(v == null ? "" : v).slice(0, n);
 const iso_ = v => v instanceof Date ? v.toISOString() : String(v);
+/* A real moment in time, whether the cell holds a Date or text like
+   "Sat Dec 05 2026 16:37:37 GMT+0400 (Armenia Standard Time)".
+   Dates MUST be compared as numbers: comparing those strings sorts them by
+   the day name, so "Sun" > "Sat" and a new task looks finished already. */
+const ts_ = function (v) {
+  if (v instanceof Date) return v.getTime();
+  const t = Date.parse(String(v).replace(/\s*\([^)]*\)\s*$/, ""));
+  return t || 0;
+};
+const isoTs_ = v => { const t = ts_(v); return t ? new Date(t).toISOString() : iso_(v); };
 
 /* the kids' site sends one result at a time; the teacher page sends homework changes */
 function doPost(e) {
@@ -69,7 +79,7 @@ function homeworkPost_(d) {
   if (d.action === "addHomework") {
     const who = d.who === "both" ? "both" : (STUDENTS.indexOf(d.who) >= 0 ? d.who : null);
     if (!who) return { ok: false, error: "unknown student" };
-    sh.appendRow([Utilities.getUuid(), new Date(), who, cut_(d.game, 40), cut_(d.topic, 40)]);
+    sh.appendRow([Utilities.getUuid(), new Date().toISOString(), who, cut_(d.game, 40), cut_(d.topic, 40)]);
     return { ok: true, items: homeworkAll_() };
   }
   if (d.action === "deleteHomework") {
@@ -85,10 +95,11 @@ function homeworkAll_() {
   const hw = hwSheet_().getDataRange().getValues().slice(1);
   const scores = sheet_().getDataRange().getValues().slice(1);
   return hw.map(r => {
-    const item = { id: String(r[0]), created: iso_(r[1]), who: r[2], game: String(r[3]), topic: String(r[4]), doneBy: {} };
+    const createdTs = ts_(r[1]);
+    const item = { id: String(r[0]), created: isoTs_(r[1]), who: r[2], game: String(r[3]), topic: String(r[4]), doneBy: {} };
     const kids = item.who === "both" ? STUDENTS : [item.who];
     kids.forEach(k => {
-      item.doneBy[k] = scores.some(s => s[1] === k && String(s[2]) === item.game && String(s[3]) === item.topic && iso_(s[0]) >= item.created);
+      item.doneBy[k] = scores.some(s => s[1] === k && String(s[2]) === item.game && String(s[3]) === item.topic && ts_(s[0]) >= createdTs);
     });
     return item;
   });
@@ -110,7 +121,7 @@ function doGet(e) {
   /* the teacher page: scores */
   const values = sheet_().getDataRange().getValues();
   const rows = values.slice(1).slice(-1000).map(r => ({
-    t: iso_(r[0]), student: r[1], game: r[2], topic: r[3], right: r[4], total: r[5], stars: r[6]
+    t: isoTs_(r[0]), student: r[1], game: r[2], topic: r[3], right: r[4], total: r[5], stars: r[6]
   }));
   return out_({ ok: true, rows: rows });
 }

@@ -1653,6 +1653,12 @@ function fitGrid(el, n, o){
 
 const ALWAYS_OPEN = new Set(["tapLetters", "learnLetters", "learnNumbers", "myStars"]);
 function hwKey(){ return "abcHW_" + S.student; }
+/* compare moments in time, never the text of a date — see the note in
+   scores-apps-script.gs: "Sun ..." sorts after "Sat ..." as plain text */
+function hwTime(v){
+  const t = Date.parse(String(v == null ? "" : v).replace(/\s*\([^)]*\)\s*$/, ""));
+  return t || 0;
+}
 function hwCached(){ try{ return JSON.parse(localStorage.getItem(hwKey()) || "null") || { items:[] }; }catch(e){ return { items:[] }; } }
 async function loadHomework(){
   if(!window.SCORES_URL || !S.student) return false;
@@ -1669,7 +1675,7 @@ async function loadHomework(){
 function homework(){
   const mine = myScores();
   return hwCached().items.map(h => Object.assign({}, h, {
-    done: !!h.done || mine.some(r => r.game === h.game && String(r.topic) === String(h.topic) && String(r.t) >= String(h.created))
+    done: !!h.done || mine.some(r => r.game === h.game && String(r.topic) === String(h.topic) && hwTime(r.t) >= hwTime(h.created))
   }));
 }
 function hwPending(){ return homework().some(h => !h.done); }
