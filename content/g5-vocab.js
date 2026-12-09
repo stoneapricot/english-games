@@ -110,6 +110,22 @@ window.G5_VOCAB = [
   {en:"to bend", meaning:"to lean in a particular direction", ru:"наклоняться, сгибать", ex:"Bend your knees slowly.", p:137},
   {en:"to stretch", meaning:"to make something longer or wider by pulling it", ru:"тянуться, растягивать", ex:"Stretch your arms up.", p:137},
   {en:"to jog", meaning:"to run slowly", ru:"бегать трусцой", ex:"I jog in the park every morning.", p:137}
+]},
+
+{id:"g5-question-words", title:"Question Words", ru:"Вопросительные слова", emoji:"❓",
+ unit:5, mode:"ru", show:"both", color:"#d6336c", words:[
+  {en:"who", meaning:"asks about a person", ru:"кто", ex:"Who are you?", p:0},
+  {en:"whose", meaning:"asks about the owner", ru:"чей", ex:"Whose pen is this?", p:0},
+  {en:"which", meaning:"asks you to choose from a few things", ru:"который из", ex:"Which car is yours?", p:0},
+  {en:"what", meaning:"asks about a thing, or about the kind of thing", ru:"что; какой", ex:"What are you doing this evening?", p:0},
+  {en:"where", meaning:"asks about a place — in it, to it or from it", ru:"где; куда; откуда", ex:"Where is your brother?", p:0},
+  {en:"when", meaning:"asks about a time", ru:"когда", ex:"When is it open?", p:0},
+  {en:"why", meaning:"asks about a reason — answer it with 'because'", ru:"почему", ex:"Why do you tell me this?", p:0},
+  {en:"how", meaning:"asks about the way you do something", ru:"как", ex:"How do you go to school?", p:0},
+  {en:"how long", meaning:"asks about a length of time", ru:"как долго", ex:"How long are you going to stay here?", p:0},
+  {en:"how often", meaning:"asks how many times something happens", ru:"как часто", ex:"How often do you play basketball?", p:0},
+  {en:"how many", meaning:"asks about a number of things you can count", ru:"сколько (можно сосчитать)", ex:"How many apples do you need for the pie?", p:0},
+  {en:"how much", meaning:"asks about an amount you cannot count, or a price", ru:"сколько (нельзя сосчитать); сколько стоит", ex:"How much does it cost?", p:0}
 ]}
 
 ];

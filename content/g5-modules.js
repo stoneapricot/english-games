@@ -38,7 +38,7 @@ window.G5_MODULES = [
  goal:"Describe wild and domestic animals, and ask questions about them.",
  goalRu:"Описывать диких и домашних животных и задавать о них вопросы.",
  grammar:["adjectives-comparisons", "g5-wh-questions"],
- vocab:["g5-animals"]},
+ vocab:["g5-animals", "g5-question-words"]},
 
 {n:6, title:"Health", ru:"Здоровье", emoji:"🩺", pages:"p. 114–139",
  goal:"Say what is wrong, and give advice about staying healthy.",

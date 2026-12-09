@@ -1,5 +1,7 @@
 /* ============================================================================
-   MIXED PRESENT SIMPLE / PRESENT CONTINUOUS — written for Alex.
+   HAND-WRITTEN LESSON SHEETS — written for Alex.
+   (content/g5-sheets.js is generated from Anna's .docx files; this one is not,
+    so re-running the converter never touches what is here.)
 
    These are ORIGINAL exercises, written for this site. They are pitched at the
    level of Grammar Friends 3–4 (the right band for Grade 5), but nothing is
@@ -171,6 +173,135 @@ window.G5_SHEETS_MIXED = [
 {t:"p", k:1, x:"Exercises 5 and 6 are built in pairs on purpose — the same sentence in both tenses, one after the other. That is where the choice between do/does and am/is/are becomes visible. If he gets the pairs right, he has understood the contrast."},
 {t:"p", k:1, x:"Exercise 3 is quick and worth doing first: if the time words aren't automatic, the rest will be guesswork."},
 {t:"p", k:1, x:"Watch for 'I am wanting' and 'I am liking' in exercises 1, 2 and 4. State verbs are the one rule that isn't about form."}
+]},
+
+{id:"question-words", title:"Question Words", ru:"Вопросительные слова",
+ blocks:[
+
+{t:"h2", x:"THE WORDS"},
+{t:"table", head:["Question word", "Перевод", "Example"],
+ rows:[
+  ["who", "кто", "Who are you? — Кто ты?"],
+  ["whose", "чей", "Whose pen is this? — Чья это ручка?"],
+  ["which", "который из", "Which car is yours? — Который автомобиль твой?"],
+  ["what", "что", "What are you doing this evening? — Что ты делаешь сегодня вечером?"],
+  ["what", "какой", "What day is today? — Какой сегодня день?"],
+  ["where", "где", "Where is your brother? — Где твой брат?"],
+  ["where", "куда", "Where does this bus go to? — Куда идёт этот автобус?"],
+  ["where", "откуда", "Where is he from? — Откуда он?"],
+  ["when", "когда", "When is it open? — Когда он открыт?"],
+  ["why", "почему", "Why do you tell me this? — Почему вы мне это говорите?"],
+  ["how", "как", "How do you go to school? — Как ты добираешься до школы?"],
+  ["how long", "как долго", "How long are you going to stay here? — Как долго вы собираетесь здесь пробыть?"],
+  ["how often", "как часто", "How often do you play basketball? — Как часто ты играешь в баскетбол?"],
+  ["how many", "сколько", "How many apples do you need for the pie? — Сколько яблок тебе нужно для пирога?"],
+  ["how much", "сколько", "How much does it cost? — Сколько это стоит?"]]},
+
+{t:"note", x:"One English word 'where' does the work of три русских слова: где, куда, откуда. The rest of the sentence shows which one it is."},
+{t:"note", x:"how many — то, что можно сосчитать (apples, brothers). how much — то, что сосчитать нельзя (water, money), и цена."},
+{t:"note", x:"Word order: question word + do / does + subject + verb? — Where do you live? With 'to be' there is no do: Where is your brother?"},
+
+{t:"h2", x:"EXERCISES"},
+
+{t:"ex", n:1, x:"Choose the right question word."},
+{t:"li", x:"__________ is your teacher? — Mrs Petrosyan."},
+{t:"li", x:"__________ bag is this? — It's mine."},
+{t:"li", x:"__________ do you live? — In Gyumri."},
+{t:"li", x:"__________ is he from? — From Armenia."},
+{t:"li", x:"__________ does the lesson start? — At nine."},
+{t:"li", x:"__________ are you sad? — Because I lost my pen."},
+{t:"li", x:"__________ do you go to school? — By bus."},
+{t:"li", x:"__________ day is today? — Tuesday."},
+{t:"li", x:"__________ one is yours, the red or the blue?"},
+{t:"li", x:"__________ does this train go to? — To Yerevan."},
+{t:"li", x:"__________ are you doing? — My homework."},
+{t:"li", x:"__________ is your best friend? — Aram."},
+
+{t:"ex", n:2, x:"Complete with how long, how often, how many or how much."},
+{t:"li", x:"__________ does this book cost?"},
+{t:"li", x:"__________ brothers have you got?"},
+{t:"li", x:"__________ do you play football? — Twice a week."},
+{t:"li", x:"__________ are you going to stay in Yerevan? — For two weeks."},
+{t:"li", x:"__________ water do you drink every day?"},
+{t:"li", x:"__________ students are there in your class?"},
+{t:"li", x:"__________ is the film? — About two hours."},
+{t:"li", x:"__________ do you see your grandmother? — Every Sunday."},
+{t:"li", x:"__________ money have you got?"},
+{t:"li", x:"__________ apples do we need for the pie?"},
+
+{t:"ex", n:3, x:"Match the question to its answer. Write 1-c, 2-…"},
+{t:"table", head:["Question", "Answer"],
+ rows:[
+  ["1. Who is that boy?", "a. Because it is very interesting."],
+  ["2. Whose jacket is this?", "b. By bicycle."],
+  ["3. Where are you from?", "c. It's my brother."],
+  ["4. When does the shop open?", "d. Three times a week."],
+  ["5. Why do you like English?", "e. It's Anna's."],
+  ["6. How do you go to work?", "f. From Gyumri."],
+  ["7. How often do you swim?", "g. At eight o'clock."],
+  ["8. How much is this pen?", "h. Five hundred drams."]]},
+
+{t:"ex", n:4, x:"Write the question. The answer is already there."},
+{t:"li", x:"__________________________ ? — My brother is at school."},
+{t:"li", x:"__________________________ ? — It costs two thousand drams."},
+{t:"li", x:"__________________________ ? — Twice a week."},
+{t:"li", x:"__________________________ ? — Because I am tired."},
+{t:"li", x:"__________________________ ? — By bus."},
+{t:"li", x:"__________________________ ? — It's Monday today."},
+{t:"li", x:"__________________________ ? — It's mine."},
+{t:"li", x:"__________________________ ? — For two weeks."},
+{t:"li", x:"__________________________ ? — Five."},
+{t:"li", x:"__________________________ ? — I'm from Armenia."},
+
+{t:"ex", n:5, x:"Find and correct one mistake in each sentence."},
+{t:"li", x:"How much apples do you need?"},
+{t:"li", x:"How many money have you got?"},
+{t:"li", x:"Where you live?"},
+{t:"li", x:"How often you play football?"},
+{t:"li", x:"Who's bag is this?"},
+{t:"li", x:"What car is yours, the red or the blue?"},
+{t:"li", x:"Where does he lives?"},
+{t:"li", x:"How long you are going to stay?"},
+{t:"li", x:"Why you are late?"},
+{t:"li", x:"How much brothers has he got?"},
+
+{t:"ex", n:6, x:"Translate into English."},
+{t:"li", x:"Кто твой учитель?"},
+{t:"li", x:"Чья это сумка?"},
+{t:"li", x:"Который из них твой?"},
+{t:"li", x:"Что ты делаешь сегодня вечером?"},
+{t:"li", x:"Какой сегодня день?"},
+{t:"li", x:"Где твоя сестра?"},
+{t:"li", x:"Куда идёт этот автобус?"},
+{t:"li", x:"Откуда он?"},
+{t:"li", x:"Как часто ты играешь в футбол?"},
+{t:"li", x:"Как долго ты собираешься здесь пробыть?"},
+{t:"li", x:"Сколько это стоит?"},
+{t:"li", x:"Сколько у тебя братьев?"},
+
+{t:"ex", n:7, x:"Ask me these questions out loud, then answer them yourself."},
+{t:"li", x:"Where do you live?"},
+{t:"li", x:"How do you go to school?"},
+{t:"li", x:"How often do you play computer games?"},
+{t:"li", x:"How many people are there in your family?"},
+{t:"li", x:"What is your favourite subject?"},
+{t:"li", x:"When do you do your homework?"},
+{t:"li", x:"Why do you learn English?"},
+{t:"li", x:"How long is your school day?"},
+
+{t:"h2", x:"ANSWER KEY", k:1},
+{t:"p", k:1, x:"Exercise 1: 1 Who; 2 Whose; 3 Where; 4 Where; 5 When; 6 Why; 7 How; 8 What; 9 Which; 10 Where; 11 What; 12 Who."},
+{t:"p", k:1, x:"Exercise 2: 1 How much; 2 How many; 3 How often; 4 How long; 5 How much; 6 How many; 7 How long; 8 How often; 9 How much; 10 How many."},
+{t:"p", k:1, x:"Exercise 3: 1-c, 2-e, 3-f, 4-g, 5-a, 6-b, 7-d, 8-h."},
+{t:"p", k:1, x:"Exercise 4 (other correct questions are fine): 1 Where is your brother? 2 How much does it cost? 3 How often do you play / swim …? 4 Why are you tired? 5 How do you go to school? 6 What day is it today? 7 Whose pen is this? 8 How long are you going to stay? 9 How many …? 10 Where are you from?"},
+{t:"p", k:1, x:"Exercise 5: 1 How many apples do you need? 2 How much money have you got? 3 Where do you live? 4 How often do you play football? 5 Whose bag is this? 6 Which car is yours, the red or the blue? 7 Where does he live? 8 How long are you going to stay? 9 Why are you late? 10 How many brothers has he got?"},
+{t:"p", k:1, x:"Exercise 6: 1 Who is your teacher? 2 Whose bag is this? 3 Which one is yours? 4 What are you doing this evening? 5 What day is today? 6 Where is your sister? 7 Where does this bus go to? 8 Where is he from? 9 How often do you play football? 10 How long are you going to stay here? 11 How much does it cost? 12 How many brothers have you got?"},
+{t:"p", k:1, x:"Exercise 7: answers will vary. Insist on full sentences."},
+
+{t:"h2", x:"TEACHER NOTES", k:1},
+{t:"p", k:1, x:"Exercise 4 is the one that shows real understanding: he has to build the question from the answer, which is what a conversation actually requires. Do it orally first if writing it is slow."},
+{t:"p", k:1, x:"The three uses of 'where' (где / куда / откуда) are the thing Russian speakers find strangest here. Exercise 1 items 3, 4 and 10 are the test of it, and exercise 6 items 6, 7 and 8 are the same three in reverse."},
+{t:"p", k:1, x:"how many / how much mirrors the countable–uncountable rule from Unit 4, so it is worth saying out loud that it is the same rule, not a new one."}
 ]}
 
 ];
