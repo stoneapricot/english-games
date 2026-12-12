@@ -146,6 +146,24 @@ p{margin:0}
 .feedback.bad{background:var(--bad-soft);border-color:var(--bad)}
 .feedback .fb-title{font-weight:750;margin-bottom:3px}
 
+/* sort it */
+.sort-word{font-size:30px;font-weight:750;text-align:center;padding:26px 12px;margin:4px 0 6px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);letter-spacing:-.02em}
+.sort-word.good{border-color:var(--good);background:var(--good-soft)}
+.sort-word.bad{border-color:var(--bad);background:var(--bad-soft)}
+.sort-bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sort-bin{min-height:170px;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:center;
+  background:var(--accent-soft);border:2px dashed var(--accent);border-radius:var(--r);padding:12px 8px;
+  font:inherit;color:var(--ink);cursor:pointer}
+.sort-bin b{font-size:16px;color:var(--accent)}
+.sort-bin:active{transform:scale(.98)}
+.sort-bin[disabled]{cursor:default}
+.sort-bin.correct{border-style:solid;border-color:var(--good);background:var(--good-soft)}
+.sort-bin.wrong{border-style:solid;border-color:var(--bad);background:var(--bad-soft)}
+.sort-got{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.sort-got i{font-style:normal;font-size:12.5px;font-weight:600;background:var(--card);border-radius:8px;padding:3px 7px}
+.sort-got i.new{outline:2px solid var(--good)}
+
 /* word chips: sentence builder + drag & drop */
 .chips{display:flex;flex-wrap:wrap;gap:8px;min-height:52px}
 .chip-w{
@@ -363,6 +381,7 @@ table.study tr:last-child td{border-bottom:0}
 
 const SITE_NAME = "English Games";
 const ROUND_LENGTH = 10;
+const SORT_LENGTH = 16;   /* sorting is quick, so its rounds are longer */
 const MATCH_PAIRS  = 6;
 const MEMORY_PAIRS = 6;
 const TIMED_SECONDS = 15;
@@ -395,6 +414,8 @@ const GAMES = {
   drag:      {name:"Drag & Drop",       emoji:"🧲", src:"gap",   blurb:"Tap the word to drop it in the gap"},
   build:     {name:"Sentence Builder",  emoji:"🧱", src:"build", blurb:"Put the words in the right order"},
   fix:       {name:"Error Correction",  emoji:"🔍", src:"fix",   blurb:"Find the mistake in the sentence"},
+  sort:      {name:"Sort It",           emoji:"🧺", src:"sort",  blurb:"Tap the right box for each word"},
+  translate: {name:"Translate",         emoji:"🔁", src:"tr",    blurb:"Build the English sentence — watch for extra words"},
   timed:     {name:"Timed Challenge",   emoji:"⚡", src:"mcq",   blurb:TIMED_SECONDS + " seconds per question"},
   match:     {name:"Memory Match",      emoji:"🃏", src:"vocab", blurb:"Match each word to its meaning"},
   memory:    {name:"Hidden Pairs",      emoji:"🎴", src:"vocab", blurb:"Turn the cards over and find the pairs"},
@@ -1168,7 +1189,7 @@ function screenGrammar(id){
   const g = grammarById(id);
   if(!g){ goHome(); return; }
   setKids(!!g.kid);
-  const avail = ["mcq","gap","drag","build","fix","timed"].filter(k => (g[GAMES[k].src] || []).length);
+  const avail = ["sort","mcq","gap","drag","build","translate","fix","timed"].filter(k => (g[GAMES[k].src] || []).length);
   const ru = g.ru && grammarRu ? g.ru : null;
 
   app.innerHTML = topBar(g.title) + `
@@ -1456,7 +1477,7 @@ function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } }
 function startGrammarGame(id, kind){
   const g = grammarById(id);
   setKids(!!g.kid);
-  const pool = shuffle((g[GAMES[kind].src] || []).slice()).slice(0, ROUND_LENGTH);
+  const pool = shuffle((g[GAMES[kind].src] || []).slice()).slice(0, kind === "sort" ? SORT_LENGTH : ROUND_LENGTH);
   if(!pool.length){ toast("Nothing to practise here yet"); back(); return; }
   G = { kind, topic:g, items:pool, i:0, right:0, missed:[],
         label:g.title + " · " + GAMES[kind].name, key:"g|" + g.id + "|" + kind, link:{ g:g.id, game:kind } };
@@ -1475,7 +1496,7 @@ function startVocabGame(id, kind){
 
 function renderStep(){
   stopTimer();
-  const fns = { mcq:renderMCQ, timed:renderMCQ, gap:renderGap, drag:renderDrag, build:renderBuild, fix:renderFix };
+  const fns = { mcq:renderMCQ, timed:renderMCQ, gap:renderGap, drag:renderDrag, build:renderBuild, translate:renderBuild, fix:renderFix, sort:renderSort };
   (fns[G.kind] || renderMCQ)();
 }
 function hud(extra){
@@ -1635,13 +1656,16 @@ function renderDrag(){
 function renderBuild(){
   const q = G.items[G.i];
   const words = q.a.split(" ");
-  const bank = shuffle(words.map((w,i) => ({ w, i })));
+  const extra = q.extra || [];   /* decoy words that don't belong in the sentence */
+  const bank = shuffle(words.concat(extra).map((w,i) => ({ w, i })));
   let picked = [];
 
   app.innerHTML = topBar(G.label) + `
   <div class="stack">
     ${hud()}
-    <p class="muted small">${q.prompt ? esc(q.prompt) : "Tap the words in the correct order."}</p>
+    ${q.ru ? `<p class="question ru-big" style="margin-bottom:4px">${esc(q.ru)}</p>
+      <p class="muted small">Say it in English.${extra.length ? " One or two words don't belong!" : ""}</p>`
+      : `<p class="muted small">${q.prompt ? esc(q.prompt) : "Tap the words in the correct order."}</p>`}
     <div class="answer-area" id="area"><span class="ph">Your sentence appears here</span></div>
     <div class="chips" id="bank">${bank.map(b =>
       `<button class="chip-w" data-i="${b.i}">${esc(b.w)}</button>`).join("")}</div>
@@ -1673,7 +1697,7 @@ function renderBuild(){
   checkBtn.onclick = () => {
     const answer = picked.map(p => p.w).join(" ");
     const ok = normalise(answer) === normalise(q.a);
-    if(ok) G.right++; else markWrong("Build: " + q.a, answer, q.a, "");
+    if(ok) G.right++; else markWrong(q.ru ? q.ru : "Build: " + q.a, answer, q.a, q.why || "");
     area.classList.add(ok ? "correct" : "wrong");
     area.querySelectorAll("button").forEach(b => b.disabled = true);
     app.querySelectorAll("#bank [data-i]").forEach(b => b.disabled = true);
@@ -1682,9 +1706,66 @@ function renderBuild(){
       <div class="feedback ${ok ? "good" : "bad"}">
         <div class="fb-title">${ok ? "Correct" : "Correct sentence:"}</div>
         ${ok ? "" : `<div class="small">${esc(q.a)}</div>`}
+        ${q.why ? `<div class="small" style="margin-top:4px">${esc(q.why)}</div>` : ""}
       </div>${nextButton()}`;
     wireNext();
   };
+}
+
+/* ---- sort it: tap the box each word belongs in ----
+   topic.sortBins = ["Countable","Uncountable"], topic.sort = [{w, b:0|1, why}] */
+function renderSort(){
+  const q = G.items[G.i];
+  const bins = G.topic.sortBins || ["A", "B"];
+  if(!G.bins) G.bins = bins.map(() => []);
+
+  app.innerHTML = topBar(G.label) + `
+  <div class="stack">
+    ${hud()}
+    <p class="muted small">${esc(G.topic.sortAsk || "Which box does it go in?")}</p>
+    <div class="sort-word" id="sw">${esc(q.w)}</div>
+    <div class="sort-bins">${bins.map((b,n) => `
+      <button class="sort-bin" data-bin="${n}"><b>${esc(b)}</b>
+        <span class="sort-got">${G.bins[n].map(w => `<i>${esc(w)}</i>`).join("")}</span></button>`).join("")}</div>
+    <div id="fb"></div>
+  </div>`;
+  wireBack();
+
+  const me = G;
+  const pick = n => {
+    if(G !== me || G.picked) return;
+    G.picked = true;
+    document.removeEventListener("keydown", G.keyHandler);
+    const ok = n === q.b;
+    G.bins[q.b].push(q.w);
+    app.querySelectorAll(".sort-bin").forEach(b => b.disabled = true);
+    const box = app.querySelector(`[data-bin="${q.b}"]`);
+    box.classList.add("correct");
+    box.querySelector(".sort-got").insertAdjacentHTML("beforeend", `<i class="new">${esc(q.w)}</i>`);
+    $("#sw").classList.add(ok ? "good" : "bad");
+    if(ok){
+      G.right++;
+      setTimeout(() => { if(G !== me) return; G.picked = false; G.i++;
+        if(G.i >= G.items.length) finishRound(); else renderStep(); }, 650);
+    } else {
+      app.querySelector(`[data-bin="${n}"]`).classList.add("wrong");
+      markWrong(q.w, bins[n], bins[q.b], q.why);
+      $("#fb").innerHTML = `
+        <div class="feedback bad">
+          <div class="fb-title">It goes in "${esc(bins[q.b])}"</div>
+          ${q.why ? `<div class="small">${esc(q.why)}</div>` : ""}
+        </div>${nextButton()}`;
+      const nx = $("[data-next]");
+      nx.onclick = () => { G.picked = false; G.i++; if(G.i >= G.items.length) finishRound(); else renderStep(); };
+      nx.focus();
+    }
+  };
+  app.querySelectorAll(".sort-bin").forEach(b => b.onclick = () => pick(+b.dataset.bin));
+  G.keyHandler = e => {
+    if(e.key === "ArrowLeft" || e.key === "1") pick(0);
+    else if(e.key === "ArrowRight" || e.key === "2") pick(1);
+  };
+  document.addEventListener("keydown", G.keyHandler);
 }
 
 /* ---- error correction ---- */
