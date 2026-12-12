@@ -31,7 +31,7 @@ window.G5_MODULES = [
 {n:4, title:"Travelling", ru:"Путешествия", emoji:"✈️", pages:"p. 71–92",
  goal:"Talk about journeys, luggage and how people travel.",
  goalRu:"Рассказывать о поездках, багаже и способах передвижения.",
- grammar:["plurals", "countable", "g5-transport-prepositions"],
+ grammar:["plurals", "countable", "g5-much-many", "g5-transport-prepositions"],
  vocab:["g5-travelling"]},
 
 {n:5, title:"Animals", ru:"Животные", emoji:"🦊", pages:"p. 93–113",
