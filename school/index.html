@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffd93d">
+<title>Уроки · 2 класс</title>
+<meta name="claude:search" content="Детский сайт для домашки за 2 класс: уроки по учебникам математики и русского языка с заданиями, которые проверяются сразу. Ребёнок выбирает буквы, вставляет пропуски, раскладывает слова по столбикам и решает примеры, получает звёзды и кубок. Яркие карточки, крупный шрифт, тренажёры по сложению, вычитанию и таблице умножения.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<!--
+  Уроки · 2 класс — домашка и тренажёры по учебникам племянника.
+  Один файл без сервера. Уроки лежат в content/*.js, фото страниц — в photos/.
+-->
+<style>
+:root{
+  --sky:#eaf4ff; --ink:#2a2f45; --muted:#6b7391; --card:#fff; --line:#dfe6f5;
+  --shadow:0 4px 0 rgba(42,47,69,.10),0 10px 24px rgba(42,47,69,.10); --r:22px;
+  --good:#3fbf6a; --bad:#ff6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:var(--sky);
+  background-image:radial-gradient(circle at 12% 8%,#fff3c4 0 22%,transparent 55%),
+    radial-gradient(circle at 88% 4%,#ffe0ec 0 20%,transparent 55%),
+    radial-gradient(circle at 50% 100%,#d9f7e6 0 30%,transparent 60%);
+  background-attachment:fixed; color:var(--ink);
+  font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded","Segoe UI",system-ui,sans-serif;
+  font-size:18px; line-height:1.45; font-weight:700;
+}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:28px;margin:4px 0 14px;line-height:1.2}
+.muted{color:var(--muted)} .small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;gap:10px;min-height:52px;margin-bottom:6px}
+.top .grow{flex:1;text-align:center;font-weight:800}
+.iconbtn{border:3px solid var(--line);background:#fff;width:48px;height:48px;border-radius:16px;font-size:22px;cursor:pointer;display:grid;place-items:center;font-family:inherit;color:var(--ink);text-decoration:none}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:var(--r);padding:16px 18px;cursor:pointer;font-family:inherit;font-size:20px;font-weight:800;color:#26304a;text-decoration:none;box-shadow:0 5px 0 rgba(42,47,69,.16),0 10px 22px rgba(42,47,69,.12)}
+.tile:active{transform:translateY(3px)}
+.tile .emoji{font-size:34px;flex:none}
+.tile .sub{display:block;font-size:14px;font-weight:700;opacity:.75}
+.tile.off{opacity:.5;cursor:default}
+.tile .badge{margin-left:auto;font-size:22px}
+.t1{background:linear-gradient(135deg,#ffe08a,#ffc93d)} .t2{background:linear-gradient(135deg,#a8e6a1,#5ecf7d)}
+.t3{background:linear-gradient(135deg,#a9d9ff,#6fb4ff)} .t4{background:linear-gradient(135deg,#ffc0d4,#ff8fb4)}
+.t5{background:linear-gradient(135deg,#d9c2ff,#b18cff)} .t6{background:linear-gradient(135deg,#ffd0a8,#ffab6b)}
+.label{font-size:15px;font-weight:800;color:var(--muted);margin:10px 2px 0}
+.card{background:#fff;border:3px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card.done{border-color:var(--good)}
+.no{display:inline-block;background:#5b8cff;color:#fff;border-radius:10px;padding:0 10px;margin-right:6px}
+.rows{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:24px}
+input.ans{width:96px;font:inherit;font-size:24px;text-align:center;border:3px solid var(--line);border-radius:14px;padding:4px 6px;color:var(--ink);background:#fbfcff}
+input.ans.wide{width:150px}
+input.ans.ok,.sign.ok{border-color:var(--good);background:#e6f8ec}
+input.ans.no-,.sign.no-{border-color:var(--bad);background:#ffeaea;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.signs{display:inline-flex;gap:6px}
+.sign,.opt{font:inherit;font-size:24px;min-width:52px;height:52px;border:3px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;color:var(--ink)}
+.opt{padding:0 16px}
+.sign.sel{border-color:#5b8cff}
+.btn{text-decoration:none;display:inline-block;border:0;border-radius:18px;padding:14px 22px;font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(135deg,#5b8cff,#3f6fe0);box-shadow:0 5px 0 rgba(42,47,69,.2)}
+.btn:active{transform:translateY(3px)}
+.btn.green{background:linear-gradient(135deg,#5ecf7d,#3fbf6a)}
+.gap{display:inline-flex;gap:4px;vertical-align:middle;margin:2px 2px}
+.gap .opt{min-width:44px;height:44px;font-size:21px;padding:0 10px}
+.nw{white-space:nowrap}
+.gap.long{display:flex;flex-wrap:wrap;width:100%;margin:4px 0}
+.gap.long .opt{font-size:19px;height:auto;min-height:44px}
+.got{color:#2f9e57;background:#e6f8ec;border-radius:8px;padding:0 3px}
+.row.word{font-size:26px;gap:0}
+.text p{margin:0 0 10px;font-size:22px;line-height:2.1}
+.sortrow{justify-content:space-between;border-bottom:2px dashed var(--line);padding-bottom:8px}
+.sortrow .w{font-size:24px}
+.sortrow .opt{font-size:19px;padding:0 12px}
+.rule{background:#fff8dc;border-color:#ffd93d}
+.row[data-sign]{font-size:21px;gap:6px}
+.row[data-sign] .sign{min-width:44px;height:46px;font-size:21px}
+.photos img{width:100%;border-radius:14px;border:3px solid var(--line);cursor:zoom-in}
+.photos{display:flex;flex-direction:column;gap:10px}
+details summary{cursor:pointer}
+.big{font-size:56px;text-align:center;margin:10px 0}
+.stars{font-size:44px;text-align:center;letter-spacing:6px}
+.prog{height:14px;border-radius:10px;background:#fff;border:3px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#ffd93d,#4ecb71);transition:width .3s}
+.center{text-align:center}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9;overflow:auto}
+.zoom img{max-width:none;width:160%;}
+.confetti{position:fixed;top:-20px;font-size:28px;pointer-events:none;animation:fall 1.6s linear forwards;z-index:10}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="content/math.js"></script>
+<script src="content/rus.js"></script>
+<script>
+"use strict";
+const $app = document.getElementById("app");
+const LS = "uroki.v1";
+const store = JSON.parse(localStorage.getItem(LS) || '{"done":{},"best":{}}');
+const save = () => localStorage.setItem(LS, JSON.stringify(store));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- arithmetic: "34 + 12", "(8 + 2) × 3", "60 : 3" ---------- */
+function calc(expr) {
+  const s = expr.replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/[:÷]/g, "/");
+  if (!/^[\d\s+\-*/()]+$/.test(s)) return null;
+  try { return Function('"use strict";return (' + s + ")")(); } catch { return null; }
+}
+const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, " ").replace(",", ".").replace(/ё/g, "е");
+
+/* lengths in "3 дм", "1 м 5 дм", "45 см" → centimetres, for comparisons */
+function toNumber(side) {
+  const t = side.trim();
+  const m = t.match(/^(\d+\s*(м|дм|см|мм)\s*)+$/);
+  if (m) {
+    const k = { "м": 100, "дм": 10, "см": 1, "мм": .1 };
+    let sum = 0; t.replace(/(\d+)\s*(мм|дм|см|м)/g, (_, n, u) => sum += n * k[u]); return sum;
+  }
+  return calc(t);
+}
+function cmpAnswer(item) {
+  let [expr, given] = item.split("|");
+  if (given) return given.trim();
+  const [l, r] = expr.split("_"); const a = toNumber(l), b = toNumber(r);
+  if (a == null || b == null) return null;
+  return a < b ? "<" : a > b ? ">" : "=";
+}
+
+/* ---------- little rewards ---------- */
+function confetti() {
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement("div"); e.className = "confetti";
+    e.textContent = pick(["⭐", "🎉", "✨", "🌟", "🎈"]);
+    e.style.left = rnd(0, 95) + "vw"; e.style.animationDelay = (Math.random() * .5) + "s";
+    document.body.appendChild(e); setTimeout(() => e.remove(), 2400);
+  }
+}
+const PRAISE = ["Молодец!", "Отлично!", "Супер!", "Так держать!", "Умница!", "Здорово!"];
+
+/* ---------- screens ---------- */
+const SUBJECTS = [
+  { id: "math", name: "Математика", sub: "Петерсон · учебник и тетрадь", emoji: "🔢", cls: "t1", on: true },
+  { id: "rus", name: "Русский язык", sub: "Иванов · 2 класс, часть 1", emoji: "✍️", cls: "t4", on: true },
+  { id: "read", name: "Литературное чтение", sub: "Ефросинина", emoji: "📚", cls: "t5" },
+  { id: "world", name: "Окружающий мир", sub: "Плешаков", emoji: "🌍", cls: "t2" },
+  { id: "eng", name: "Английский", sub: "Starlight", emoji: "🇬🇧", cls: "t3" },
+];
+
+const LESSONS = { math: () => window.MATH_LESSONS || [], rus: () => window.RUS_LESSONS || [] };
+
+function lessonList(subj) {
+  const L = LESSONS[subj](); let h = "";
+  const parts = [...new Set(L.map(l => l.part))];
+  parts.forEach(p => {
+    if (p) h += `<div class="label">Часть ${p}</div>`;
+    L.filter(l => l.part === p).forEach(l => {
+      const done = store.done[subj + ":" + l.id];
+      h += `<a class="tile ${subj === "rus" ? "t4" : "t1"}" href="#/${subj}/lesson/${l.id}"><span class="emoji">${l.n ? l.n : "📖"}</span>
+        <span>${esc(l.title)}<span class="sub">${esc(l.pages || "")}</span></span><span class="badge">${done ? "⭐" : ""}</span></a>`;
+    });
+  });
+  return h;
+}
+
+function rus() {
+  $app.innerHTML = topbar("#/", "Русский язык") + `<h1>✍️ Русский язык</h1><p class="muted">Иванов, Евдокимова и др. · 2 класс, часть 1</p><div class="stack">` +
+    `<div class="label">ДОМАШКА ПО УРОКАМ</div>` + lessonList("rus") + `</div>`;
+}
+
+function topbar(back, title) {
+  return `<div class="top">${back ? `<a class="iconbtn" href="${back}">←</a>` : `<span style="width:48px"></span>`}
+    <div class="grow">${esc(title)}</div><span style="width:48px"></span></div>`;
+}
+
+function home() {
+  $app.innerHTML = topbar("", "2 класс") + `<h1>Привет! Что делаем сегодня? 😊</h1><div class="stack">` +
+    SUBJECTS.map(s => s.on
+      ? `<a class="tile ${s.cls}" href="#/${s.id}"><span class="emoji">${s.emoji}</span><span>${s.name}<span class="sub">${s.sub}</span></span></a>`
+      : `<div class="tile ${s.cls} off"><span class="emoji">${s.emoji}</span><span>${s.name}<span class="sub">${s.sub} · скоро</span></span></div>`).join("") + `</div>`;
+}
+
+const TRAINERS = [
+  { id: "add", name: "Сложение и вычитание до 100", sub: "без перехода через десяток", emoji: "➕", cls: "t2" },
+  { id: "add2", name: "Сложение и вычитание до 100", sub: "с переходом через десяток", emoji: "🧮", cls: "t3" },
+  { id: "mul", name: "Таблица умножения", sub: "выбери число", emoji: "✖️", cls: "t5" },
+  { id: "cmp", name: "Больше, меньше, равно", sub: "сравни числа и выражения", emoji: "⚖️", cls: "t4" },
+  { id: "len", name: "Длина: м, дм, см", sub: "переводим единицы", emoji: "📏", cls: "t6" },
+];
+
+function math() {
+  let h = topbar("#/", "Математика") + `<h1>🔢 Математика</h1><div class="stack">`;
+  h += `<div class="label">ДОМАШКА ПО УРОКАМ</div>` + lessonList("math");
+  h += `<div class="label">ТРЕНАЖЁРЫ — КАЖДЫЙ РАЗ НОВЫЕ ПРИМЕРЫ</div>`;
+  TRAINERS.forEach(t => {
+    const b = store.best["math:" + t.id];
+    h += `<a class="tile ${t.cls}" href="#/math/train/${t.id}"><span class="emoji">${t.emoji}</span>
+      <span>${t.name}<span class="sub">${t.sub}</span></span><span class="badge">${b ? "⭐".repeat(b) : ""}</span></a>`;
+  });
+  $app.innerHTML = h + `</div>`;
+}
+
+/* ---------- one lesson: the tasks from the book, each checked as you go ---------- */
+function lesson(subj, id) {
+  const l = LESSONS[subj]().find(x => x.id === id);
+  if (!l) return subj === "rus" ? rus() : math();
+  let h = topbar("#/" + subj, l.n ? `Урок ${l.n}` : "Урок") + `<h1>${esc(l.title)}</h1>`;
+  if (l.pages) h += `<p class="muted">${esc(l.pages)}</p>`;
+  h += `<div class="prog" style="margin:12px 0"><i id="bar" style="width:0"></i></div>`;
+  if (l.photos && l.photos.length)
+    h += `<details class="card" style="margin-bottom:14px"><summary>📷 Страницы учебника</summary><div class="photos" style="margin-top:10px">` +
+      l.photos.map(p => `<img src="${esc(p)}" alt="" loading="lazy">`).join("") + `</div></details>`;
+  h += `<div class="stack" id="tasks">` + l.tasks.map((t, i) => taskHTML(t, i)).join("") + `</div>`;
+  h += `<div id="finish" class="card center" style="display:none;margin-top:16px"></div>`;
+  $app.innerHTML = h;
+  $app.querySelectorAll(".photos img").forEach(img => img.onclick = () => {
+    const z = document.createElement("div"); z.className = "zoom"; z.innerHTML = `<img src="${img.src}">`;
+    z.onclick = () => z.remove(); document.body.appendChild(z);
+  });
+  wireTasks(() => {
+    store.done[subj + ":" + l.id] = 1; save(); confetti();
+    const f = document.getElementById("finish"); f.style.display = "block";
+    f.innerHTML = `<div class="big">🏆</div><h2>${pick(PRAISE)} Урок сделан!</h2>
+      <p class="muted">Теперь запиши всё в тетрадь — и готово.</p><p style="margin-top:12px"><a class="btn green" href="#/${subj}">К урокам</a></p>`;
+    f.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+function pickHTML(str) {   // keeps a word with a gap on one line
+  const words = str.match(/[^\s{]*(?:\{[^}]*\}[^\s{]*)+|\S+/g) || [];
+  return words.map(w => !w.includes("{") ? esc(w)
+    : /\{[^}]*\s[^}]*\}/.test(w) ? gapHTML(w) : `<span class="nw">${gapHTML(w)}</span>`).join(" ");
+}
+function gapHTML(str) {
+  return esc(str).replace(/\{([^}]+)\}/g, (_, inner) => {
+    const opts = inner.split("|"); const right = opts[0];
+    const shown = opts.slice().sort(() => Math.random() - .5);
+    return `<span class="gap${/\s/.test(inner) ? " long" : ""}" data-choice="${right}">${shown.map(o => `<button class="opt">${o}</button>`).join("")}</span>`;
+  });
+}
+
+function taskHTML(t, i) {
+  const head = `<div>${t.no ? `<span class="no">${esc(t.no)}</span>` : ""}${esc(t.text || "")}</div>`;
+  let body = "";
+  if (t.type === "examples")
+    body = t.items.map(e => `<div class="row">${esc(e)} = <input class="ans" inputmode="numeric" data-a="${calc(e)}"></div>`).join("");
+  else if (t.type === "fill")
+    body = t.items.map(e => { const [q, a] = e.split("|"); const [l, r] = q.split("_");
+      return `<div class="row">${esc(l)}<input class="ans${/^\d+$/.test(a) ? "" : " wide"}" ${/^\d+$/.test(a) ? 'inputmode="numeric"' : 'autocapitalize="off" autocomplete="off" spellcheck="false"'} data-a="${esc(a)}">${esc(r || "")}</div>`; }).join("");
+  else if (t.type === "compare")
+    body = t.items.map(e => { const [l, r] = e.split("|")[0].split("_");
+      return `<div class="row" data-sign="${esc(cmpAnswer(e))}">${esc(l)}<span class="signs">${["<", "=", ">"].map(s => `<button class="sign">${s}</button>`).join("")}</span>${esc(r)}</div>`; }).join("");
+  else if (t.type === "answer")
+    body = `<div class="row">Ответ: <input class="ans wide" inputmode="${/^\d+$/.test(t.answer) ? "numeric" : "text"}" data-a="${esc(t.answer)}"> ${esc(t.unit || "")}</div>`;
+  else if (t.type === "choice")
+    body = `<div class="row" data-choice="${esc(t.answer)}">${t.options.map(o => `<button class="opt">${esc(o)}</button>`).join("")}</div>`;
+  else if (t.type === "pick")   // "стриж{о|ё}нок": first option is right, shown shuffled
+    body = t.items.map(e => `<div class="row word">${pickHTML(e)}</div>`).join("");
+  else if (t.type === "text")   // a whole text with {right|wrong} gaps
+    body = `<div class="text">${t.body.split("\n").map(par => `<p>${pickHTML(par)}</p>`).join("")}</div>`;
+  else if (t.type === "sort")   // each word goes to one of the columns: "шарик|0"
+    body = t.items.map(e => { const [w, k] = e.split("|");
+      return `<div class="row sortrow" data-choice="${esc(t.cols[+k])}"><span class="w">${esc(w)}</span><span class="signs">${t.cols.map(c => `<button class="opt">${esc(c)}</button>`).join("")}</span></div>`; }).join("");
+  else if (t.type === "rule")
+    return `<div class="card rule">${t.no ? `<span class="no">${esc(t.no)}</span>` : ""}${t.title ? `<b>${esc(t.title)}</b>` : ""}<div style="margin-top:6px">${esc(t.text).replace(/\n/g, "<br>")}</div></div>`;
+  else if (t.type === "note")
+    body = `<div class="row"><button class="btn green note">Сделал в тетради ✔</button></div>`;
+  return `<div class="card task" data-i="${i}">${head}<div class="rows">${body}</div></div>`;
+}
+
+/* every input / sign / option is one "step"; when all steps are right → onAllDone */
+function wireTasks(onAllDone) {
+  const SEL = "input.ans, .row[data-sign], [data-choice], button.note";
+  const steps = [...$app.querySelectorAll(SEL)];
+  const total = steps.length; let right = 0;
+  const bar = document.getElementById("bar");
+  const mark = (el) => {
+    if (el.dataset.ok) return; el.dataset.ok = 1; right++;
+    if (bar) bar.style.width = (100 * right / total) + "%";
+    const card = el.closest(".task");
+    if (card && ![...card.querySelectorAll(SEL)].some(x => !x.dataset.ok)) card.classList.add("done");
+    if (right === total) onAllDone();
+  };
+  const wrong = el => { MISTAKES++; el.classList.remove("no-"); void el.offsetWidth; el.classList.add("no-"); };
+  steps.forEach(el => {
+    if (el.matches("input.ans")) {
+      const check = () => {
+        if (el.value.trim() === "" || el.dataset.ok) return;
+        if (el.dataset.a.split("/").some(a => norm(el.value) === norm(a))) { el.classList.remove("no-"); el.classList.add("ok"); el.readOnly = true; mark(el); focusNext(el); }
+        else wrong(el);
+      };
+      el.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+      el.addEventListener("change", check);
+    } else if (el.matches(".row[data-sign]")) {
+      el.querySelectorAll(".sign").forEach(b => b.onclick = () => {
+        if (el.dataset.ok) return;
+        if (b.textContent === el.dataset.sign) { b.classList.add("ok"); mark(el); } else wrong(b);
+      });
+    } else if (el.matches("[data-choice]")) {
+      el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+        if (el.dataset.ok) return;
+        if (b.textContent.trim() === el.dataset.choice.trim()) {
+          b.classList.add("sign", "ok"); mark(el);
+          if (el.classList.contains("gap")) el.innerHTML = `<b class="got">${esc(b.textContent)}</b>`;
+        } else wrong(b);
+      });
+    } else el.onclick = () => { el.textContent = "Готово ⭐"; el.disabled = true; mark(el); };
+  });
+}
+function focusNext(el) {
+  const all = [...$app.querySelectorAll("input.ans")]; const n = all.slice(all.indexOf(el) + 1).find(x => !x.readOnly);
+  if (n) n.focus({ preventScroll: false });
+}
+
+/* ---------- trainers: 10 fresh questions every time ---------- */
+const GEN = {
+  add() { // no carrying
+    if (Math.random() < .5) { const a1 = rnd(1, 8), b1 = rnd(0, 9 - a1), a0 = rnd(0, 9), b0 = rnd(0, 9 - a0);
+      return `${a1 * 10 + a0} + ${b1 * 10 + b0}`; }
+    const a1 = rnd(2, 9), b1 = rnd(0, a1 - 1), a0 = rnd(0, 9), b0 = rnd(0, a0);
+    return `${a1 * 10 + a0} − ${b1 * 10 + b0}`;
+  },
+  add2() { // with carrying
+    if (Math.random() < .5) { let a, b; do { a = rnd(11, 89); b = rnd(2, 99 - a); } while ((a % 10) + (b % 10) < 10); return `${a} + ${b}`; }
+    let a, b; do { a = rnd(21, 99); b = rnd(2, a - 1); } while ((a % 10) >= (b % 10)); return `${a} − ${b}`;
+  },
+  cmp() {
+    const k = rnd(0, 2);
+    if (k === 0) { const a = rnd(10, 99); let b = Math.random() < .3 ? a : rnd(10, 99); return `${a} _ ${b}`; }
+    if (k === 1) { const a = rnd(10, 60), b = rnd(5, 30), c = a + b + pick([-1, 0, 0, 1, 10]); return `${a} + ${b} _ ${c}`; }
+    const d = rnd(1, 9), c = pick([d * 10, d * 10 + pick([-1, 1, 5]), d * 10 - 5].filter(x => x > 0)); return `${d} дм _ ${c} см`;
+  },
+  len() {
+    return pick([
+      () => { const d = rnd(1, 9); return [`${d} дм = _ см`, d * 10]; },
+      () => { const c = rnd(1, 9) * 10; return [`${c} см = _ дм`, c / 10]; },
+      () => { const d = rnd(1, 9), c = rnd(1, 9); return [`${d} дм ${c} см = _ см`, d * 10 + c]; },
+      () => [`1 м = _ см`, 100],
+      () => [`1 м = _ дм`, 10],
+      () => { const m = rnd(2, 9); return [`${m * 10} дм = _ м`, m]; },
+    ])();
+  },
+};
+
+let MUL_N = 0, MISTAKES = 0;
+function trainer(id) {
+  const t = TRAINERS.find(x => x.id === id); if (!t) return math();
+  if (id === "mul" && !MUL_N) {
+    $app.innerHTML = topbar("#/math", t.name) + `<h1>✖️ На какое число?</h1><div class="card"><div class="row" style="justify-content:center">` +
+      [2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="opt" data-n="${n}">${n}</button>`).join("") +
+      `<button class="opt" data-n="all">все</button></div></div>`;
+    $app.querySelectorAll(".opt").forEach(b => b.onclick = () => { MUL_N = b.dataset.n; trainer("mul"); });
+    return;
+  }
+  const qs = [];
+  for (let i = 0; i < 10; i++) {
+    let q;
+    if (id === "mul") { const n = MUL_N === "all" ? rnd(2, 9) : +MUL_N, m = rnd(1, 10); q = Math.random() < .5 ? `${n} × ${m}` : `${m} × ${n}`; }
+    else q = GEN[id]();
+    if (qs.some(x => String(x) === String(q))) { i--; continue; }
+    qs.push(q);
+  }
+  let h = topbar("#/math", t.name) + `<h1>${t.emoji} ${t.name}</h1><div class="prog" style="margin:12px 0"><i id="bar" style="width:0"></i></div><div class="card task"><div class="rows">`;
+  if (id === "cmp") h += qs.map(q => { const [l, r] = q.split("_");
+    return `<div class="row" data-sign="${cmpAnswer(q)}">${esc(l)}<span class="signs">${["<", "=", ">"].map(s => `<button class="sign">${s}</button>`).join("")}</span>${esc(r)}</div>`; }).join("");
+  else if (id === "len") h += qs.map(([q, a]) => { const [l, r] = q.split("_");
+    return `<div class="row">${esc(l)}<input class="ans" inputmode="numeric" data-a="${a}">${esc(r)}</div>`; }).join("");
+  else h += qs.map(q => `<div class="row">${esc(q)} = <input class="ans" inputmode="numeric" data-a="${calc(q)}"></div>`).join("");
+  h += `</div></div><div id="finish" class="card center" style="display:none;margin-top:16px"></div>`;
+  $app.innerHTML = h;
+  MISTAKES = 0;
+  const started = Date.now();
+  wireTasks(() => {
+    const mistakes = MISTAKES, stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+    const key = "math:" + id; store.best[key] = Math.max(store.best[key] || 0, stars); save(); confetti();
+    const f = document.getElementById("finish"); f.style.display = "block";
+    f.innerHTML = `<div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3 - stars)}</div><h2>${pick(PRAISE)}</h2>
+      <p class="muted">Ошибок: ${mistakes} · время: ${Math.round((Date.now() - started) / 1000)} сек.</p>
+      <p style="margin-top:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" id="again">Ещё раз</button><a class="btn green" href="#/math">Назад</a></p>`;
+    document.getElementById("again").onclick = () => trainer(id);
+    f.scrollIntoView({ behavior: "smooth" });
+  });
+  const first = $app.querySelector("input.ans"); if (first) first.focus();
+}
+
+/* ---------- router ---------- */
+function route() {
+  const p = location.hash.replace(/^#\/?/, "").split("/");
+  if (p[0] !== "math" || p[1] !== "train" || p[2] !== "mul") MUL_N = 0;
+  window.scrollTo(0, 0);
+  if (p[1] === "lesson" && LESSONS[p[0]]) return lesson(p[0], p[2]);
+  if (p[0] === "rus") return rus();
+  if (p[0] === "math" && p[1] === "train") return trainer(p[2]);
+  if (p[0] === "math") return math();
+  home();
+}
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

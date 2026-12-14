@@ -52,6 +52,15 @@ The 26 pictures are drawn in code, so there are no image files to lose and the p
 works offline once opened. The letter and word are also read out loud using the
 phone's own voice; the 🔊 button in the corner turns all sound off.
 
+## Уроки · 2 класс
+
+Домашка по учебникам 2 класса: **https://stoneapricot.github.io/english-games/school/**
+
+Математика (Петерсон, ч. 2, уроки 1–29) и русский язык (Иванов, ч. 1, уроки 52–56):
+задания из учебника, которые проверяются сразу, и тренажёры. Уроки лежат в
+`school/content/math.js` и `school/content/rus.js`. Фото страниц учебника сюда не
+выкладываются: сайт открыт всем.
+
 ## Libraries
 
 - **Grammar Library** — 25 topics, each with a rules table, examples, a "watch out"
