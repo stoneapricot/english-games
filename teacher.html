@@ -39,6 +39,17 @@
 .hwchosen img{width:90px;border-radius:10px;border:2px solid var(--line)}
 .hwthumb{width:46px;border-radius:6px;border:1px solid var(--line);vertical-align:middle;margin-right:8px}
 .hwthumb-big{position:fixed;z-index:50;width:260px;border-radius:14px;box-shadow:var(--shadow);border:3px solid var(--line);pointer-events:none}
+/* one list per child */
+.hwkid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+.hwkid h3{margin:0;font-size:19px}
+.hwkid .tally{color:var(--muted);font-size:14px}
+.clearbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.clearbtn:disabled{opacity:.4;cursor:default}
+.bothchip{font-size:11px;background:var(--sky);border-radius:999px;padding:1px 7px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.undobar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;
+  border-radius:999px;padding:10px 16px;display:flex;gap:14px;align-items:center;z-index:60;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;font-weight:600;max-width:92vw}
+.undobar button{border:0;background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-weight:800;cursor:pointer}
 code{background:#fff;border:2px solid var(--line);border-radius:8px;padding:2px 6px;font-size:13px;word-break:break-all}
 .copybtn,.smallbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .kidcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -284,8 +295,9 @@ a{color:var(--blue)}
 </div>
 
 <h2>Current homework</h2>
-<div class="tablewrap"><table id="hwTable"></table></div>
-<p class="muted small">✅ = done after you gave it. To start fresh, delete the old tasks; kids only see what is in this list.</p>
+<div id="hwLists"></div>
+<p class="muted small">✅ = done since you gave it. The children see exactly what is in these lists,
+so clearing the finished ones clears their screens too. Deleting can be undone straight away.</p>
 </section>
 
 <section id="scores">
@@ -593,43 +605,116 @@ async function addHomework(){
   }catch(e){ $id("hwMsg").textContent = "Could not reach the sheet"; }
 }
 async function resetHomework(id){
+  const was = HW_ITEMS.find(h => h.id === id);
   try{ const d = await hwPost({ action:"resetHomework", id });
-    if(d.ok) drawHwList(d.items);
-    else alert(d.error === "unknown action"
-      ? "The Google script needs updating first — paste the new scores-apps-script.gs and redeploy."
-      : "Could not do that: " + d.error);
-  }catch(e){ alert("Could not reach the sheet."); }
+    if(d.ok){ drawHwList(d.items); hwToast("↺ " + gameName(was) + " — back to not done"); }
+    else hwToast("Could not do that: " + d.error);
+  }catch(e){ hwToast("Could not reach the sheet."); }
 }
+
+/* Deleting is instant — no "are you sure?" — because it can be undone. */
 async function deleteHomework(id){
-  try{ const d = await hwPost({ action:"deleteHomework", id }); if(d.ok) drawHwList(d.items); }catch(e){}
+  const was = HW_ITEMS.find(h => h.id === id);
+  try{
+    const d = await hwPost({ action:"deleteHomework", id });
+    if(d.ok){ drawHwList(d.items); offerUndo(was ? [was] : [], "Deleted " + gameName(was)); }
+  }catch(e){ hwToast("Could not reach the sheet."); }
 }
+
+/* Clear every finished task in one child's list. A task given to both children
+   is only removed once BOTH have done it, so it never vanishes on the other one. */
+async function clearFinished(kid){
+  const mine = tasksFor(kid);
+  const ready = mine.filter(h => allDone(h));
+  const held  = mine.filter(h => h.doneBy && h.doneBy[kid] && !allDone(h));
+  if(!ready.length){ hwToast("Nothing finished to clear" + (held.length ? " — " + held.length + " still waiting for the other child" : "")); return; }
+  const btn = document.querySelector(`[data-clear="${kid}"]`);
+  if(btn){ btn.disabled = true; btn.textContent = "Clearing…"; }
+  let last = null;
+  for(const h of ready){
+    try{ const d = await hwPost({ action:"deleteHomework", id:h.id }); if(d.ok) last = d.items; }catch(e){}
+  }
+  if(last) drawHwList(last);
+  offerUndo(ready, "Cleared " + ready.length + " finished" + (held.length ? " · " + held.length + " kept for the other child" : ""));
+}
+
+const gameName = h => h ? ((gameById(h.game) || {}).en || h.game) : "the task";
+const tasksFor = kid => HW_ITEMS.filter(h => h.who === kid || h.who === "both");
+const kidsOf = h => h.who === "both" ? (window.STUDENTS || []).map(k => k.id) : [h.who];
+const allDone = h => kidsOf(h).every(k => h.doneBy && h.doneBy[k]);
+
+/* ---- undo: put the tasks back, as new ones ---- */
+let undoTimer = null;
+function offerUndo(items, text){
+  clearTimeout(undoTimer);
+  const old = document.querySelector(".undobar"); if(old) old.remove();
+  const bar = document.createElement("div");
+  bar.className = "undobar";
+  bar.innerHTML = `<span>${escH(text)}</span>` + (items.length ? `<button type="button">Undo</button>` : "");
+  document.body.appendChild(bar);
+  if(items.length) bar.querySelector("button").onclick = async () => {
+    bar.remove();
+    let last = null;
+    for(const h of items){
+      try{ const d = await hwPost({ action:"addHomework", who:h.who, game:h.game, topic:h.topic }); if(d.ok) last = d.items; }catch(e){}
+    }
+    if(last) drawHwList(last);
+    hwToast("Put back — they count as new tasks, so they start unfinished");
+  };
+  undoTimer = setTimeout(() => bar.remove(), 12000);
+}
+function hwToast(text){ offerUndo([], text); }
 function hwTopicText(h){
   const g = gameById(h.game);
   if(g && g.kind === "topic") return topicEn(h.topic);
   return (g && g.kind === "letters" ? "Letters " : "Numbers ") + h.topic;
 }
+let HW_ITEMS = [];
+
+/* One list per child. A task given to "both" appears in both lists, marked,
+   so it is obvious that deleting it there removes it for the other one too. */
 function drawHwList(items){
-  const t = $id("hwTable");
-  if(!items.length){ t.innerHTML = `<tr><td class="muted">No homework at the moment.</td></tr>`; return; }
-  const kids = (window.STUDENTS || []).map(k => k.id);
-  t.innerHTML = `<tr><th>Given</th><th>For</th><th>Game</th><th>Topic</th>${kids.map(k => `<th>${escH(k)}</th>`).join("")}<th></th></tr>` +
-    items.slice().reverse().map(h => `<tr><td>${escH(new Date(h.created).toLocaleDateString())}</td><td>${escH(h.who === "both" ? "Both" : h.who)}</td>
-      <td><div style="display:flex;align-items:center"><img class="hwthumb" src="${gameShot(h.game)}" alt="" onerror="this.remove()"><div>${escH((gameById(h.game) || {}).en || h.game)}<div class="small muted">${escH((gameById(h.game) || {}).ru || "")}</div></div></div></td><td>${escH(hwTopicText(h))}</td>
-      ${kids.map(k => `<td>${h.who === "both" || h.who === k ? (h.doneBy && h.doneBy[k] ? "✅" : "⏳") : "—"}</td>`).join("")}
-      <td style="white-space:nowrap">
-        <button class="delbtn" data-reset="${escH(h.id)}" title="Mark as not done — they have to play it again">↺</button>
-        <button class="delbtn" data-del="${escH(h.id)}" title="Delete">🗑️</button></td></tr>`).join("");
+  HW_ITEMS = items || [];
+  const box = $id("hwLists");
+  const kids = (window.STUDENTS || []);
+  if(!kids.length){ box.innerHTML = ""; return; }
+
+  box.innerHTML = kids.map(k => {
+    const mine = tasksFor(k.id);
+    const done = mine.filter(h => h.doneBy && h.doneBy[k.id]).length;
+    const clearable = mine.filter(h => allDone(h)).length;
+    const rows = mine.slice().reverse().map(h => `<tr>
+        <td>${escH(new Date(h.created).toLocaleDateString())}</td>
+        <td><div style="display:flex;align-items:center">
+          <img class="hwthumb" src="${gameShot(h.game)}" alt="" onerror="this.remove()">
+          <div>${escH(gameName(h))}<div class="small muted">${escH((gameById(h.game) || {}).ru || "")}</div></div>
+        </div></td>
+        <td>${escH(hwTopicText(h))}${h.who === "both" ? '<span class="bothchip">both</span>' : ""}</td>
+        <td>${h.doneBy && h.doneBy[k.id] ? "✅" : "⏳"}</td>
+        <td style="white-space:nowrap">
+          <button class="delbtn" data-reset="${escH(h.id)}" title="Mark as not done — they play it again">↺</button>
+          <button class="delbtn" data-del="${escH(h.id)}" title="Delete">🗑️</button></td></tr>`).join("");
+
+    return `<div class="hwkid">
+        <h3>${k.e} ${escH(k.id)}</h3>
+        <span class="tally">${mine.length ? done + " of " + mine.length + " done" : "nothing set"}</span>
+        <button class="clearbtn" data-clear="${escH(k.id)}" ${clearable ? "" : "disabled"}>🧹 Clear finished${clearable ? " (" + clearable + ")" : ""}</button>
+      </div>
+      <div class="tablewrap"><table>${mine.length
+        ? `<tr><th>Given</th><th>Game</th><th>Topic</th><th>Done</th><th></th></tr>` + rows
+        : `<tr><td class="muted">No homework at the moment.</td></tr>`}</table></div>`;
+  }).join("");
+
   /* hover (or tap) a small picture to see it bigger */
-  t.querySelectorAll(".hwthumb").forEach(img => {
+  box.querySelectorAll(".hwthumb").forEach(img => {
     const show = () => { hideBig(); const big = document.createElement("img"); big.className = "hwthumb-big"; big.src = img.src;
       const r = img.getBoundingClientRect(); big.style.left = Math.min(r.right + 10, innerWidth - 270) + "px";
       big.style.top = Math.max(10, Math.min(r.top - 60, innerHeight - 330)) + "px"; document.body.appendChild(big); };
     img.onmouseenter = show; img.onmouseleave = hideBig; img.onclick = e => { e.stopPropagation(); show(); };
   });
-  t.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { if(confirm("Delete this homework?")) deleteHomework(b.dataset.del); });
-  t.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
-    if(confirm("Mark this task as not done again?\n\nIt goes back to ⏳ and the games lock until they play it.")) resetHomework(b.dataset.reset);
-  });
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteHomework(b.dataset.del));
+  box.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => resetHomework(b.dataset.reset));
+  box.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => clearFinished(b.dataset.clear));
 }
 function hideBig(){ document.querySelectorAll(".hwthumb-big").forEach(x => x.remove()); }
 document.addEventListener("click", hideBig); window.addEventListener("scroll", hideBig, { passive:true });
@@ -639,8 +724,8 @@ async function loadHomeworkList(){
     const res = await fetch(window.SCORES_URL + "?action=homeworkAll&pin=" + encodeURIComponent(getPin()));
     const d = await res.json();
     if(d.ok) drawHwList(d.items);
-    else $id("hwTable").innerHTML = `<tr><td>${d.error === "wrong pin" ? "Wrong PIN" : "The Google script needs updating first (see the steps I sent)."}</td></tr>`;
-  }catch(e){ $id("hwTable").innerHTML = `<tr><td>Could not reach the sheet.</td></tr>`; }
+    else $id("hwLists").innerHTML = `<p class="muted">${d.error === "wrong pin" ? "Wrong PIN" : "The Google script needs updating first."}</p>`;
+  }catch(e){ $id("hwLists").innerHTML = `<p class="muted">Could not reach the sheet.</p>`; }
 }
 hwPinBox(); fillHwForm(); loadHomeworkList();
 </script>
